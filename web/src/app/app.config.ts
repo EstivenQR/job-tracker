@@ -1,11 +1,15 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
 
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes)
+    provideRouter(routes),
+    provideHttpClient() /*Angular no incluye el cliente HTTP por defecto. provideHttpClient() lo activa para toda la aplicación. 
+                        Sin esta línea, el inject(HttpClient) del servicio fallaría con un error de "No provider".*/
+    
   ]
 };
