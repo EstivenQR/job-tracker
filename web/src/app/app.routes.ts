@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
-import { ApplicationList } from './components/application-list/application-list';
+import { Board } from './components/board/board';
 
 export const routes: Routes = [
-  { path: '', component: ApplicationList },
+  { path: '', component: Board },
 ];

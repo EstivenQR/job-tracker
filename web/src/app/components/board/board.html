@@ -1,0 +1,47 @@
+
+
+<h1>Mis postulaciones</h1>
+
+<div class="form-wrap">
+  <app-application-form (created)="onCreated($event)" />
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (loading()) {
+  <p>Cargando...</p>
+} @else {
+  <div class="board" cdkDropListGroup>
+    @for (col of columns(); track col.status) {
+      <section
+        class="column"
+        cdkDropList
+        [cdkDropListData]="col.status"
+        (cdkDropListDropped)="onDrop($event, col.status)"
+      >
+        <h2>
+          {{ col.label }}
+          <span class="count">{{ col.items.length }}</span>
+        </h2>
+
+        @for (app of col.items; track app.id) {
+          <article class="card" cdkDrag [cdkDragData]="app">
+            <button type="button" class="delete" (click)="onDelete(app)" aria-label="Eliminar postulación"> 
+                ✕
+              </button>
+            <div class="position">{{ app.position }}</div>
+            <div class="company">{{ app.company }}</div>
+            @if (app.appliedAt) {
+              <div class="date">Postulado el {{ app.appliedAt }}</div>
+            }
+            @if (app.followUpAt) {
+              <div class="date">Seguimiento: {{ app.followUpAt }}</div>
+            }
+          </article>
+        }
+      </section>
+    }
+  </div>
+}
