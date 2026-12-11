@@ -1,0 +1,57 @@
+<form [formGroup]="form" (ngSubmit)="submit()" class="form">
+    <h2>Nueva postulación</h2>
+  
+    <label>
+      Empresa *
+      <input formControlName="company" placeholder="Ej: Tech Solutions CR" />
+      @if (form.controls.company.touched && form.controls.company.invalid) {
+        <small class="error">La empresa es obligatoria.</small>
+      }
+    </label>
+  
+    <label>
+      Puesto *
+      <input formControlName="position" placeholder="Ej: Junior Developer" />
+      @if (form.controls.position.touched && form.controls.position.invalid) {
+        <small class="error">El puesto es obligatorio.</small>
+      }
+    </label>
+  
+    <label>
+      Estado
+      <select formControlName="status">
+        @for (s of statuses; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+    </label>
+  
+    <label>
+      Enlace de la oferta
+      <input formControlName="url" placeholder="https://..." />
+    </label>
+  
+    <div class="row">
+      <label>
+        Fecha de postulación
+        <input type="date" formControlName="appliedAt" />
+      </label>
+      <label>
+        Seguimiento
+        <input type="date" formControlName="followUpAt" />
+      </label>
+    </div>
+  
+    <label>
+      Notas
+      <textarea formControlName="notes" rows="3"></textarea>
+    </label>
+  
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  
+    <button type="submit" [disabled]="saving()">
+      {{ saving() ? 'Guardando...' : 'Agregar postulación' }}
+    </button>
+  </form>
