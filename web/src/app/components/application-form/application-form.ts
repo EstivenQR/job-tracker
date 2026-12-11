@@ -1,4 +1,4 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApplicationApi } from '../../services/application-api';
 import {
@@ -17,7 +17,10 @@ export class ApplicationForm {
   private fb = inject(FormBuilder);
   private api = inject(ApplicationApi);
 
-  created = output<JobApplication>();
+  application = input<JobApplication | null>(null);
+  saved = output<JobApplication>();
+  cancelled = output<void>();
+
   saving = signal(false);
   error = signal<string | null>(null);
 
@@ -32,6 +35,26 @@ export class ApplicationForm {
     followUpAt: '',
     notes: '',
   });
+
+  constructor() {
+    effect(() => {
+      const app = this.application();
+      if (app) {
+        this.form.setValue({
+          company: app.company,
+          position: app.position,
+          status: app.status,
+          url: app.url ?? '',
+          appliedAt: app.appliedAt ?? '',
+          followUpAt: app.followUpAt ?? '',
+          notes: app.notes ?? '',
+        });
+      } else {
+        this.form.reset();
+      }
+      this.error.set(null);
+    });
+  }
 
   submit(): void {
     if (this.form.invalid) {
@@ -50,13 +73,16 @@ export class ApplicationForm {
       followUpAt: v.followUpAt || null,
     };
 
+    const current = this.application();
+    const request$ = current ? this.api.update(current.id, input) : this.api.create(input);
+
     this.saving.set(true);
     this.error.set(null);
 
-    this.api.create(input).subscribe({
+    request$.subscribe({
       next: (item) => {
-        this.created.emit(item);
-        this.form.reset();
+        this.saved.emit(item);
+        if (!current) this.form.reset();
         this.saving.set(false);
       },
       error: () => {

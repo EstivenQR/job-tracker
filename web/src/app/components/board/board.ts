@@ -26,6 +26,8 @@ export class Board implements OnInit {
   applications = signal<JobApplication[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
+  editing = signal<JobApplication | null>(null);
+
 
   columns = computed(() =>
     COLUMNS.map((col) => ({
@@ -47,8 +49,18 @@ export class Board implements OnInit {
     });
   }
 
-  onCreated(item: JobApplication): void {
-    this.applications.update((list) => [item, ...list]);
+  onSaved(item: JobApplication): void {
+    this.applications.update((list) =>
+      list.some((a) => a.id === item.id)
+        ? list.map((a) => (a.id === item.id ? item : a))
+        : [item, ...list],
+    );
+    this.editing.set(null);
+  }
+
+  onEdit(item: JobApplication): void {
+    this.editing.set(item);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   onDelete(item: JobApplication): void {

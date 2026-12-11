@@ -93,3 +93,18 @@
   .delete:hover {
     color: #b00020;
   }
+  //boton editar
+  .edit {
+    position: absolute;
+    top: 0.3rem;
+    right: 1.7rem;
+    border: 0;
+    background: transparent;
+    color: #999;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  
+  .edit:hover {
+    color: #1a73e8;
+  }

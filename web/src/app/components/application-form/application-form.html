@@ -1,5 +1,5 @@
 <form [formGroup]="form" (ngSubmit)="submit()" class="form">
-    <h2>Nueva postulación</h2>
+    <h2>{{ application() ? 'Editar postulación' : 'Nueva postulación' }}</h2>
   
     <label>
       Empresa *
@@ -51,7 +51,12 @@
       <p class="error">{{ error() }}</p>
     }
   
-    <button type="submit" [disabled]="saving()">
-      {{ saving() ? 'Guardando...' : 'Agregar postulación' }}
-    </button>
+    <div class="actions">
+        <button type="submit" [disabled]="saving()">
+          {{ saving() ? 'Guardando...' : application() ? 'Guardar cambios' : 'Agregar postulación' }}
+        </button>
+        @if (application()) {
+          <button type="button" class="secondary" (click)="cancelled.emit()">Cancelar</button>
+        }
+      </div>
   </form>
