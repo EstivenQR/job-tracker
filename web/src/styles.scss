@@ -1,11 +1,89 @@
 /* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap');
+:root {
+  --bg: #eef1f6;
+  --ink: #14213d;
+  --ink-soft: #5b6478;
+  --line: #d9dee8;
+  --surface: #ffffff;
+
+  --stage-wishlist: #64748b;
+  --stage-applied: #2563eb;
+  --stage-interview: #d98e04;
+  --stage-offer: #138a4b;
+  --stage-rejected: #c2415d;
+
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Instrument Sans', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(99, 102, 241, 0.09),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 90% 85%,
+      rgba(14, 165, 233, 0.08),
+      transparent 30%
+    ),
+    linear-gradient(
+      135deg,
+      #f8f9fd 0%,
+      #eef2f9 50%,
+      #f5f7fc 100%
+    );
+
+  background-attachment: fixed;
+
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--stage-applied);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 .cdk-drag-preview {
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
     border-radius: 8px;
     background: white;
     padding: 0.6rem 0.75rem;
-    font-family: system-ui, sans-serif;
+    font-family: var(--font-body);
   }
   
   .cdk-drag-placeholder {

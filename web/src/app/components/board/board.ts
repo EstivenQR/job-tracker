@@ -28,8 +28,10 @@ export class Board implements OnInit {
   error = signal<string | null>(null);
   editing = signal<JobApplication | null>(null);
   deleting = signal<JobApplication | null>(null);
+  formOpen = signal(false);
   deleteState = signal<'idle' | 'loading' | 'success' | 'error'>('idle');
   search = signal('');// guarda el texto escrito en la caja. Empieza vacío.
+  showForm = signal(false);
 
   // Acá es la logica del filtrado por busqueda
   filtered = computed(()=>{
@@ -65,15 +67,25 @@ export class Board implements OnInit {
         ? list.map((a) => (a.id === item.id ? item : a))
         : [item, ...list],
     );
+  
     this.editing.set(null);
+    this.showForm.set(false);
   }
 
-  //cada vez que el usuario escribe en la caja, copia el texto en la señal search
   onEdit(item: JobApplication): void {
     this.editing.set(item);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    this.formOpen.set(true);
   }
-
+  
+  onNew(): void {
+    this.editing.set(null);
+    this.showForm.set(true);
+  }
+  
+  closeForm(): void {
+    this.formOpen.set(false);
+    this.editing.set(null);
+  }
   onSearch(event: Event): void {
     this.search.set((event.target as HTMLInputElement).value);
   }
@@ -111,6 +123,7 @@ export class Board implements OnInit {
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.cancelDelete();
+    this.closeForm();
   }
 
   onDrop(event: CdkDragDrop<ApplicationStatus>, newStatus: ApplicationStatus): void {

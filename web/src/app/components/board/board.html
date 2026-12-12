@@ -1,30 +1,79 @@
-<h1>Mis postulaciones</h1>
 
-<div class="form-wrap">
-    <app-application-form [application]="editing()" (saved)="onSaved($event)" (cancelled)="editing.set(null)" />
-</div>
+<header class="topbar">
+    <div class="brand">
+        <h1>Job Tracker</h1>
+        <span>Mis postulaciones</span>
+    </div>
+
+    <div class="topbar-actions">
+        <input
+            type="search"
+            class="search"
+            placeholder="Buscar empresa, puesto o notas..."
+            aria-label="Buscar postulaciones"
+            [value]="search()"
+            (input)="onSearch($event)"
+        />
+
+        @if (search()) {
+            <span class="results">
+                {{ filtered().length }} de {{ applications().length }}
+            </span>
+
+            <button
+                type="button"
+                class="clear"
+                (click)="search.set('')">
+                Limpiar
+            </button>
+        }
+
+        <button
+            type="button"
+            class="new-button"
+            (click)="formOpen.set(true); editing.set(null)">
+            + Nueva postulación
+        </button>
+    </div>
+</header>
 
 @if (error()) {
-<p class="error">{{ error() }}</p>
+    <p class="error">{{ error() }}</p>
 }
 
-<!-- muestra una caja de texto centrada sobre el tablero. Mientras hay algo escrito, además aparece un contador ("2 de 7") y 
- un botón para borrar la búsqueda--> 
+@if (formOpen()) {
+    <div class="panel-overlay" (click)="closeForm()">
+        <aside
+            class="form-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Formulario de postulación"
+            (click)="$event.stopPropagation()">
 
-<div class="toolbar">
-    <input
-      type="search"
-      class="search"
-      placeholder="Buscar por empresa, puesto o notas..."
-      aria-label="Buscar postulaciones"
-      [value]="search()"
-      (input)="onSearch($event)"
-    />
-    @if (search()) {
-      <span class="results">{{ filtered().length }} de {{ applications().length }}</span>
-      <button type="button" class="clear" (click)="search.set('')">Limpiar</button>
-    }
-  </div>
+            <div class="panel-header">
+                <div>
+                    <h2>{{ editing() ? 'Editar postulación' : 'Nueva postulación' }}</h2>
+                    <p>Completá los detalles de la oportunidad laboral.</p>
+                </div>
+
+                <button
+                    type="button"
+                    class="close-panel"
+                    aria-label="Cerrar formulario"
+                    (click)="closeForm()">
+                    ✕
+                </button>
+            </div>
+
+            <app-application-form
+                [application]="editing()"
+                (saved)="onSaved($event)"
+                (cancelled)="closeForm()"
+            />
+        </aside>
+    </div>
+}
+
 
 
 @if (loading()) {
@@ -32,12 +81,23 @@
 } @else {
 <div class="board" cdkDropListGroup>
     @for (col of columns(); track col.status) {
-    <section class="column" cdkDropList [cdkDropListData]="col.status"
+
+        <section
+        class="column"
+        [attr.data-status]="col.status"
+        cdkDropList
+        [cdkDropListData]="col.status"
         (cdkDropListDropped)="onDrop($event, col.status)">
-        <h2>
-            {{ col.label }}
+    
+        <h2 class="column-header">
+            <span class="column-title">
+                <span class="status-dot"></span>
+                {{ col.label }}
+            </span>
+    
             <span class="count">{{ col.items.length }}</span>
         </h2>
+    
 
         @for (app of col.items; track app.id) {
         <article class="card" cdkDrag [cdkDragData]="app">
