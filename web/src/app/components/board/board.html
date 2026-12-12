@@ -62,6 +62,43 @@
         <strong class="stat-value">{{ stats().offers }}</strong>
         <span class="stat-description">Ofertas recibidas</span>
     </article>
+
+    <article class="stat-card">
+        <span class="stat-label">Conversión a entrevistas</span>
+        <strong class="stat-value">{{ stats().conversion }}%</strong>
+        <span class="stat-description">De postulaciones a entrevistas</span>
+    </article>
+</section>
+
+<!-- Grafica --> 
+<section class="chart-card">
+    <div class="chart-header">
+        <div>
+            <h2>Distribución de postulaciones</h2>
+            <p>Resumen de oportunidades por etapa</p>
+        </div>
+    </div>
+
+    <div class="chart-list">
+        @for (item of chartData(); track item.status) {
+            <div class="chart-row">
+                <div class="chart-info">
+                    <span class="chart-label">{{ item.label }}</span>
+                    <strong class="chart-total">{{ item.total }}</strong>
+                </div>
+
+                <div class="chart-track">
+                    <div
+                        class="chart-bar"
+                        [attr.data-status]="item.status"
+                        [style.width.%]="applications().length > 0
+                            ? (item.total / applications().length) * 100
+                            : 0">
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
 </section>
 
 @if (error()) {

@@ -48,14 +48,34 @@ export class Board implements OnInit {
     })),
   );
 
+  chartData = computed(() =>
+    COLUMNS.map((col) => ({
+      label: col.label,
+      status: col.status,
+      total: this.applications().filter(
+        (a) => a.status === col.status
+      ).length,
+    })),
+  );
+
   stats = computed(() => {
     const apps = this.applications();
   
+    const total = apps.length;
+    const applied = apps.filter((a) => a.status === 'Applied').length;
+    const interviews = apps.filter((a) => a.status === 'Interview').length;
+    const offers = apps.filter((a) => a.status === 'Offer').length;
+  
+    const conversion = applied > 0
+      ? Math.round((interviews / applied) * 100)
+      : 0;
+  
     return {
-      total: apps.length,
-      applied: apps.filter((a) => a.status === 'Applied').length,
-      interviews: apps.filter((a) => a.status === 'Interview').length,
-      offers: apps.filter((a) => a.status === 'Offer').length,
+      total,
+      applied,
+      interviews,
+      offers,
+      conversion,
     };
   });
 
