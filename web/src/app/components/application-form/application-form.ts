@@ -21,7 +21,8 @@ export class ApplicationForm {
   saved = output<JobApplication>();
   cancelled = output<void>();
 
-  saving = signal(false);
+  saveState = signal<'idle' | 'loading' | 'success'>('idle');
+  successMessage = signal('');
   error = signal<string | null>(null);
 
   statuses: ApplicationStatus[] = ['Wishlist', 'Applied', 'Interview', 'Offer', 'Rejected'];
@@ -61,6 +62,7 @@ export class ApplicationForm {
       this.form.markAllAsTouched();
       return;
     }
+    if (this.saveState() !== 'idle') return;
 
     const v = this.form.getRawValue();
     const input: ApplicationInput = {
@@ -76,18 +78,20 @@ export class ApplicationForm {
     const current = this.application();
     const request$ = current ? this.api.update(current.id, input) : this.api.create(input);
 
-    this.saving.set(true);
+    this.saveState.set('loading');
     this.error.set(null);
 
     request$.subscribe({
       next: (item) => {
+        this.successMessage.set(current ? 'Cambios guardados' : 'Postulación agregada');
+        this.saveState.set('success');
         this.saved.emit(item);
         if (!current) this.form.reset();
-        this.saving.set(false);
+        setTimeout(() => this.saveState.set('idle'), 1000);
       },
       error: () => {
+        this.saveState.set('idle');
         this.error.set('No se pudo guardar. Revisá los datos (la URL debe empezar con http).');
-        this.saving.set(false);
       },
     });
   }

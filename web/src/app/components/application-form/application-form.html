@@ -52,11 +52,27 @@
     }
   
     <div class="actions">
-        <button type="submit" [disabled]="saving()">
-          {{ saving() ? 'Guardando...' : application() ? 'Guardar cambios' : 'Agregar postulación' }}
-        </button>
+        <button type="submit" [disabled]="saveState() !== 'idle'">
+            {{ application() ? 'Guardar cambios' : 'Agregar postulación' }}
+          </button>
         @if (application()) {
           <button type="button" class="secondary" (click)="cancelled.emit()">Cancelar</button>
         }
       </div>
+      @if (saveState() !== 'idle') {
+        <div class="cover" role="status">
+          <div class="status">
+            @if (saveState() === 'loading') {
+              <div class="spinner"></div>
+              <p>Guardando...</p>
+            } @else {
+              <svg class="check" viewBox="0 0 52 52" aria-hidden="true">
+                <circle class="check-circle" cx="26" cy="26" r="24" fill="none" />
+                <path class="check-mark" fill="none" d="M14 27l8 8 16-17" />
+              </svg>
+              <p>{{ successMessage() }}</p>
+            }
+          </div>
+        </div>
+      }
   </form>

@@ -22,7 +22,7 @@
 
         @for (app of col.items; track app.id) {
         <article class="card" cdkDrag [cdkDragData]="app">
-            <button type="button" class="delete" (click)="onDelete(app)" aria-label="Eliminar postulación">
+            <button type="button" class="delete" (click)="askDelete(app)" aria-label="Eliminar postulación">
                 ✕
             </button>
             <button type="button" class="edit" (click)="onEdit(app)" aria-label="Editar postulación">
@@ -40,5 +40,45 @@
         }
     </section>
     }
+</div>
+}
+
+@if (deleting(); as item) {
+<div class="overlay" (click)="cancelDelete()">
+    <div class="dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        @switch (deleteState()) {
+        @case ('loading') {
+        <div class="status" role="status">
+            <div class="spinner"></div>
+            <p>Eliminando...</p>
+        </div>
+        }
+        @case ('success') {
+        <div class="status" role="status">
+            <svg class="check" viewBox="0 0 52 52" aria-hidden="true">
+                <circle class="check-circle" cx="26" cy="26" r="24" fill="none" />
+                <path class="check-mark" fill="none" d="M14 27l8 8 16-17" />
+            </svg>
+            <p>Postulación eliminada</p>
+        </div>
+        }
+        @default {
+        <h3>Eliminar postulación</h3>
+        <p>
+            ¿Seguro que querés eliminar <strong>{{ item.position }}</strong> en
+            <strong>{{ item.company }}</strong>? Esta acción no se puede deshacer.
+        </p>
+        @if (deleteState() === 'error') {
+        <p class="dialog-error">No se pudo eliminar. Intentá de nuevo.</p>
+        }
+        <div class="dialog-actions">
+            <button type="button" class="btn-cancel" (click)="cancelDelete()">Cancelar</button>
+            <button type="button" class="btn-danger" (click)="confirmDelete()">
+                {{ deleteState() === 'error' ? 'Reintentar' : 'Eliminar' }}
+            </button>
+        </div>
+        }
+        }
+    </div>
 </div>
 }

@@ -5,6 +5,7 @@
     border-radius: 8px;
     padding: 1rem;
     margin-bottom: 1.5rem;
+    position: relative;
   }
   
   label {
@@ -45,6 +46,16 @@
   
   .error {
     color: #b00020;
+  }
+
+  .cover {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.94);
   }
 
   //boton editar

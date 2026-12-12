@@ -1,6 +1,6 @@
 //Acá es donde vive la lógica del tablero
 
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { ApplicationApi } from '../../services/application-api';
 import { ApplicationStatus, JobApplication } from '../../models/job-application';
@@ -27,7 +27,8 @@ export class Board implements OnInit {
   loading = signal(true);
   error = signal<string | null>(null);
   editing = signal<JobApplication | null>(null);
-
+  deleting = signal<JobApplication | null>(null);
+  deleteState = signal<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   columns = computed(() =>
     COLUMNS.map((col) => ({
@@ -63,19 +64,39 @@ export class Board implements OnInit {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  onDelete(item: JobApplication): void {
-    if (!confirm(`¿Eliminar "${item.position}" en ${item.company}?`)) return;
+  askDelete(item: JobApplication): void {
+    this.deleteState.set('idle');
+    this.deleting.set(item);
+  }
 
-    const snapshot = this.applications();
-    this.applications.update((list) => list.filter((a) => a.id !== item.id));
-    this.error.set(null);
+  cancelDelete(): void {
+    if (this.deleteState() === 'loading' || this.deleteState() === 'success') return;
+    this.deleting.set(null);
+    this.deleteState.set('idle');
+  }
+
+  confirmDelete(): void {
+    const item = this.deleting();
+    if (!item || this.deleteState() === 'loading') return;
+
+    this.deleteState.set('loading');
 
     this.api.remove(item.id).subscribe({
-      error: () => {
-        this.applications.set(snapshot);
-        this.error.set('No se pudo eliminar. La tarjeta fue restaurada.');
+      next: () => {
+        this.deleteState.set('success');
+        setTimeout(() => {
+          this.applications.update((list) => list.filter((a) => a.id !== item.id));
+          this.deleting.set(null);
+          this.deleteState.set('idle');
+        }, 1000);
       },
+      error: () => this.deleteState.set('error'),
     });
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.cancelDelete();
   }
 
   onDrop(event: CdkDragDrop<ApplicationStatus>, newStatus: ApplicationStatus): void {
