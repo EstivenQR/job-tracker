@@ -48,6 +48,17 @@ export class Board implements OnInit {
     })),
   );
 
+  stats = computed(() => {
+    const apps = this.applications();
+  
+    return {
+      total: apps.length,
+      applied: apps.filter((a) => a.status === 'Applied').length,
+      interviews: apps.filter((a) => a.status === 'Interview').length,
+      offers: apps.filter((a) => a.status === 'Offer').length,
+    };
+  });
+
   ngOnInit(): void {
     this.api.getAll().subscribe({
       next: (data) => {

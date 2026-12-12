@@ -37,6 +37,33 @@
     </div>
 </header>
 
+
+<section class="stats">
+    <article class="stat-card">
+        <span class="stat-label">Total de postulaciones</span>
+        <strong class="stat-value">{{ stats().total }}</strong>
+        <span class="stat-description">Oportunidades registradas</span>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-label">Postuladas</span>
+        <strong class="stat-value">{{ stats().applied }}</strong>
+        <span class="stat-description">Solicitudes enviadas</span>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-label">Entrevistas</span>
+        <strong class="stat-value">{{ stats().interviews }}</strong>
+        <span class="stat-description">Procesos activos</span>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-label">Ofertas</span>
+        <strong class="stat-value">{{ stats().offers }}</strong>
+        <span class="stat-description">Ofertas recibidas</span>
+    </article>
+</section>
+
 @if (error()) {
     <p class="error">{{ error() }}</p>
 }
