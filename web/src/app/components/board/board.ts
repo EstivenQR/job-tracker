@@ -29,11 +29,20 @@ export class Board implements OnInit {
   editing = signal<JobApplication | null>(null);
   deleting = signal<JobApplication | null>(null);
   deleteState = signal<'idle' | 'loading' | 'success' | 'error'>('idle');
+  search = signal('');// guarda el texto escrito en la caja. Empieza vacío.
+
+  // Acá es la logica del filtrado por busqueda
+  filtered = computed(()=>{
+    const q = this.search().trim().toLowerCase();
+    if(!q) return this.applications();// si no hay nada escrito, devuelve todas las postulaciones sin filtrar.
+    return this.applications().filter((a)=> [a.company, a.position, a.notes ?? ''].some((text) => text.toLowerCase().includes(q)),
+  );
+  })
 
   columns = computed(() =>
     COLUMNS.map((col) => ({
       ...col,
-      items: this.applications().filter((a) => a.status === col.status),
+      items: this.filtered().filter((a) => a.status === col.status),
     })),
   );
 
@@ -59,9 +68,14 @@ export class Board implements OnInit {
     this.editing.set(null);
   }
 
+  //cada vez que el usuario escribe en la caja, copia el texto en la señal search
   onEdit(item: JobApplication): void {
     this.editing.set(item);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  onSearch(event: Event): void {
+    this.search.set((event.target as HTMLInputElement).value);
   }
 
   askDelete(item: JobApplication): void {

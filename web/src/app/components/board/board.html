@@ -8,6 +8,25 @@
 <p class="error">{{ error() }}</p>
 }
 
+<!-- muestra una caja de texto centrada sobre el tablero. Mientras hay algo escrito, además aparece un contador ("2 de 7") y 
+ un botón para borrar la búsqueda--> 
+
+<div class="toolbar">
+    <input
+      type="search"
+      class="search"
+      placeholder="Buscar por empresa, puesto o notas..."
+      aria-label="Buscar postulaciones"
+      [value]="search()"
+      (input)="onSearch($event)"
+    />
+    @if (search()) {
+      <span class="results">{{ filtered().length }} de {{ applications().length }}</span>
+      <button type="button" class="clear" (click)="search.set('')">Limpiar</button>
+    }
+  </div>
+
+
 @if (loading()) {
 <p>Cargando...</p>
 } @else {
