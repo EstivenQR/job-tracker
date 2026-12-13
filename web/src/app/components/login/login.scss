@@ -1,0 +1,119 @@
+:host {
+    display: block;
+    min-height: 100vh;
+  }
+  
+  .auth-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #eef1f6;
+  }
+  
+  .auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(20, 33, 61, 0.08);
+  
+    h1 {
+      margin: 0 0 8px;
+      color: #14213d;
+      font-size: 28px;
+      font-weight: 700;
+    }
+  
+    > p {
+      margin: 0 0 28px;
+      color: #64748b;
+      font-size: 14px;
+    }
+  }
+  
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  
+    label {
+      color: #14213d;
+      font-size: 14px;
+      font-weight: 600;
+    }
+  
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px 14px;
+      border: 1px solid #dbe1ea;
+      border-radius: 8px;
+      outline: none;
+      font: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+  
+      &:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+      }
+    }
+  }
+  
+  .field-error {
+    color: #c2415d;
+    font-size: 12px;
+  }
+  
+  .error {
+    color: #c2415d;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  
+  button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  
+    &:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+  
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+  
+  .auth-footer {
+    margin-top: 24px !important;
+    text-align: center;
+    font-size: 13px !important;
+  
+    a {
+      color: #2563eb;
+      font-weight: 600;
+      text-decoration: none;
+  
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .auth-card {
+      padding: 28px 22px;
+    }
+  }

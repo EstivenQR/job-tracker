@@ -5,6 +5,8 @@ import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cd
 import { ApplicationApi } from '../../services/application-api';
 import { ApplicationStatus, JobApplication } from '../../models/job-application';
 import { ApplicationForm } from '../application-form/application-form';
+import { Router } from '@angular/router';
+import { Auth } from '../../services/auth';
 
 const COLUMNS: { status: ApplicationStatus; label: string }[] = [
   { status: 'Wishlist', label: 'Por postular' },
@@ -22,6 +24,8 @@ const COLUMNS: { status: ApplicationStatus; label: string }[] = [
 })
 export class Board implements OnInit {
   private api = inject(ApplicationApi);
+  auth = inject(Auth);
+  private router = inject(Router);
 
   applications = signal<JobApplication[]>([]);
   loading = signal(true);
@@ -34,11 +38,11 @@ export class Board implements OnInit {
   showForm = signal(false);
 
   // Acá es la logica del filtrado por busqueda
-  filtered = computed(()=>{
+  filtered = computed(() => {
     const q = this.search().trim().toLowerCase();
-    if(!q) return this.applications();// si no hay nada escrito, devuelve todas las postulaciones sin filtrar.
-    return this.applications().filter((a)=> [a.company, a.position, a.notes ?? ''].some((text) => text.toLowerCase().includes(q)),
-  );
+    if (!q) return this.applications();// si no hay nada escrito, devuelve todas las postulaciones sin filtrar.
+    return this.applications().filter((a) => [a.company, a.position, a.notes ?? ''].some((text) => text.toLowerCase().includes(q)),
+    );
   })
 
   columns = computed(() =>
@@ -60,16 +64,16 @@ export class Board implements OnInit {
 
   stats = computed(() => {
     const apps = this.applications();
-  
+
     const total = apps.length;
     const applied = apps.filter((a) => a.status === 'Applied').length;
     const interviews = apps.filter((a) => a.status === 'Interview').length;
     const offers = apps.filter((a) => a.status === 'Offer').length;
-  
+
     const conversion = applied > 0
       ? Math.round((interviews / applied) * 100)
       : 0;
-  
+
     return {
       total,
       applied,
@@ -92,13 +96,18 @@ export class Board implements OnInit {
     });
   }
 
+  logout(): void {
+    this.auth.logout();
+    this.router.navigate(['/login']);
+  }
+
   onSaved(item: JobApplication): void {
     this.applications.update((list) =>
       list.some((a) => a.id === item.id)
         ? list.map((a) => (a.id === item.id ? item : a))
         : [item, ...list],
     );
-  
+
     this.editing.set(null);
     this.showForm.set(false);
   }
@@ -107,12 +116,12 @@ export class Board implements OnInit {
     this.editing.set(item);
     this.formOpen.set(true);
   }
-  
+
   onNew(): void {
     this.editing.set(null);
     this.showForm.set(true);
   }
-  
+
   closeForm(): void {
     this.formOpen.set(false);
     this.editing.set(null);

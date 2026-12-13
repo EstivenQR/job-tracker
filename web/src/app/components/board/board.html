@@ -34,6 +34,19 @@
             (click)="formOpen.set(true); editing.set(null)">
             + Nueva postulación
         </button>
+
+        <div class="user-actions">
+            <span class="user-email">
+                {{ auth.currentUser() }}
+            </span>
+        
+            <button
+                type="button"
+                class="logout-button"
+                (click)="logout()">
+                Cerrar sesión
+            </button>
+        </div>
     </div>
 </header>
 

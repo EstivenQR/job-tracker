@@ -1,0 +1,69 @@
+<div class="auth-container">
+    <div class="auth-card">
+  
+      <h1>Crear cuenta</h1>
+      <p>Registrate para comenzar a gestionar tus postulaciones.</p>
+  
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+  
+        <div class="form-group">
+          <label for="email">Correo electrónico</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="correo@ejemplo.com"
+          />
+  
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <small class="field-error">
+              Ingresá un correo electrónico válido.
+            </small>
+          }
+        </div>
+  
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            placeholder="Mínimo 6 caracteres"
+          />
+          <small class="password-hint">
+            Tu contraseña debe cumplir con estos requisitos:
+          </small>
+          
+          <ul class="password-requirements">
+            <li>Al menos 6 caracteres.</li>
+            <li>Al menos una letra.</li>
+            <li>Al menos un número.</li>
+            <li>Al menos un carácter especial (por ejemplo: !, @, #).</li>
+          </ul>
+
+        
+  
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <small class="field-error">
+              La contraseña debe tener al menos 6 caracteres.
+            </small>
+          }
+        </div>
+  
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
+  
+        <button type="submit" [disabled]="loading()">
+          {{ loading() ? 'Creando cuenta...' : 'Registrarme' }}
+        </button>
+  
+      </form>
+  
+      <p class="auth-footer">
+        ¿Ya tenés una cuenta?
+        <a routerLink="/login">Iniciá sesión</a>
+      </p>
+  
+    </div>
+  </div>
