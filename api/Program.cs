@@ -1,6 +1,12 @@
 using System.Text.Json.Serialization;
 using Api.Data;
 using Microsoft.EntityFrameworkCore;
+using Api.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer; //permite recibir y validar tokens JWT.
+using Microsoft.IdentityModel.Tokens; //proporciona las herramientas para validar la firma y las características del token.
+using Api.Services;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,9 +18,71 @@ builder.Services.AddControllers()
     .AddJsonOptions(o =>
         o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
+builder.Services.AddIdentity<AppUser, IdentityRole>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders();        
+
+builder.Services.AddScoped<TokenService>(); //indica a ASP.NET Core que cree una instancia de TokenService por cada solicitud HTTP y que la reutilice durante esa solicitud.
+
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+
+        IssuerSigningKey = new SymmetricSecurityKey(
+            System.Text.Encoding.UTF8.GetBytes(
+                builder.Configuration["Jwt:Key"]!
+            )
+        ),
+
+        ClockSkew = TimeSpan.Zero
+    };
+});
+
+
 builder.Services.AddEndpointsApiExplorer();
 // crea una página web para probar los endpoints con botones. Solo se activa en desarrollo.
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Ingresá tu token JWT."
+    });
+
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
+
 
 builder.Services.AddCors(options => // Esto permite que el navegador no bloquee la api
     options.AddPolicy("web", policy =>
@@ -31,6 +99,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors("web");
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers(); // conecta las URLs con los controladores.
 
 app.Run();

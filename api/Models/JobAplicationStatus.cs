@@ -12,6 +12,9 @@ public enum ApplicationStatus
 public class JobApplication
 {
     public int Id { get; set; }
+    public string? UserId { get; set; }
+    public AppUser? User { get; set; }
+    
     public string Company { get; set; } = "";
     public string Position { get; set; } = "";
     public string? Url { get; set; }
