@@ -1,17 +1,37 @@
+
 services:
   db:
-
     image: postgres:16
     container_name: jobtracker-db
     environment:
       POSTGRES_USER: tracker
       POSTGRES_PASSWORD: tracker_dev
       POSTGRES_DB: jobtracker
-    ports: 
-      - "5433:5432" 
-    volumes: 
-      - pgdata:/vcar/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracker -d jobtracker"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: jobtracker-api
+    ports:
+      - "10000:10000"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:10000
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=jobtracker;Username=tracker;Password=tracker_dev"
+      Jwt__Key: ${JWT_KEY}
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata:
-

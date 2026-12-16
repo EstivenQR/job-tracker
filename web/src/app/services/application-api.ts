@@ -6,11 +6,12 @@ import {
   ApplicationStatus,
   JobApplication,
 } from '../models/job-application';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ApplicationApi {
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:5096/api/applications';
+  private baseUrl = `${environment.apiUrl}/applications`;
 
   getAll(status?: ApplicationStatus): Observable<JobApplication[]> {
     const url = status ? `${this.baseUrl}?status=${status}` : this.baseUrl;

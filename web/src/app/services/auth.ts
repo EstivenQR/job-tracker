@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 interface AuthResponse {
   token: string;
@@ -18,7 +19,7 @@ interface AuthRequest {
 export class Auth {
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:5096/api/auth';
+  private apiUrl = `${environment.apiUrl}/auth`;
 
   currentUser = signal<string | null>(
     localStorage.getItem('email')
