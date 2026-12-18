@@ -88,7 +88,8 @@ builder.Services.AddCors(options =>
     options.AddPolicy("web", policy =>
         policy.WithOrigins(
             "http://localhost:4200",
-            "https://TU-FRONTEND.onrender.com"
+            "https://job-tracker-owrf.onrender.com"
+
         )
         .AllowAnyHeader()
         .AllowAnyMethod()));
