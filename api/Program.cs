@@ -20,7 +20,7 @@ builder.Services.AddControllers()
 
 builder.Services.AddIdentity<AppUser, IdentityRole>()
     .AddEntityFrameworkStores<AppDbContext>()
-    .AddDefaultTokenProviders();        
+    .AddDefaultTokenProviders();
 
 builder.Services.AddScoped<TokenService>(); //indica a ASP.NET Core que cree una instancia de TokenService por cada solicitud HTTP y que la reutilice durante esa solicitud.
 
@@ -84,11 +84,14 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 
-builder.Services.AddCors(options => // Esto permite que el navegador no bloquee la api
+builder.Services.AddCors(options =>
     options.AddPolicy("web", policy =>
-        policy.WithOrigins("http://localhost:4200")
-              .AllowAnyHeader()
-              .AllowAnyMethod()));
+        policy.WithOrigins(
+            "http://localhost:4200",
+            "https://TU-FRONTEND.onrender.com"
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod()));
 
 var app = builder.Build();
 
@@ -101,6 +104,13 @@ if (app.Environment.IsDevelopment())
 app.UseCors("web");
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapControllers(); // conecta las URLs con los controladores.
+app.MapControllers();
+
+// Aplicar migraciones pendientes de la base de datos.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
 
 app.Run();
